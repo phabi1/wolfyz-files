@@ -1,0 +1,31 @@
+<?php
+
+// Copy to parameters.production.php on the server and fill in the values.
+// The deploy never overwrites this file.
+
+return [
+    'base_url' => 'https://files.example.com',
+    'db' => [
+        'host' => 'localhost',
+        'port' => 3306,
+        'username' => '',
+        'password' => '',
+        'name' => '',
+    ],
+    'storage' => [
+        'path' => APP_DIR . '/storage',
+        // Master key of the encryption of private buckets (32 bytes, base64:
+        // bin/console encryption:generate-key). Never change or lose it:
+        // the private objects could no longer be read.
+        'encryption_key' => '',
+        'max_object_size' => 100 * 1024 * 1024,
+    ],
+    'security' => [
+        'max_expires' => 7 * 24 * 3600,
+    ],
+    'http' => [
+        'cors_allowed_origins' => ['*'],
+        'public_max_age' => 3600,
+    ],
+    'debug' => false,
+];

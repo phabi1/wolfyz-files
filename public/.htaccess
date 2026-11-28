@@ -1,0 +1,11 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # Every request goes to index.php (objects are not files of public/)
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# Uploads stream the request body: no PHP size limit on PUT bodies, but
+# CGI/FastCGI hosts may cap them (e.g. FcgidMaxRequestLen).
