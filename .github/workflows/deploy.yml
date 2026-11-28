@@ -58,21 +58,31 @@ jobs:
           SSH_SERVER: ${{ secrets.SSH_SERVER }}
           SSH_USER: ${{ secrets.SSH_USER }}
           FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
-          DOMAIN_URL: ${{ secrets.DOMAIN_URL }}
         run: |
+          # Secrets pasted in GitHub often end with a newline or a space:
+          # trim them, and quote the destination (one argument whatever it holds)
+          trim() { printf '%s' "$1" | tr -d '\r\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'; }
+          user="$(trim "$SSH_USER")"; server="$(trim "$SSH_SERVER")"; dir="$(trim "$FTP_SERVER_DIR")"
+          dir="${dir%/}"
+          if [ -z "$user" ] || [ -z "$server" ] || [ -z "$dir" ]; then
+            echo "::error::SSH_USER, SSH_SERVER and FTP_SERVER_DIR secrets are required"
+            exit 1
+          fi
           rsync -avz --checksum --no-perms --no-owner --no-group --delete \
             --exclude='.git*' \
             --exclude='.htaccess' \
             --exclude='parameters.*.php' \
-            --exclude='storage' \
+            --exclude='/storage' \
             --exclude='deploy.log' \
-            ./ $SSH_USER@$SSH_SERVER:$FTP_SERVER_DIR/
-        
+            ./ "$user@$server:$dir/"
+
       - name: Run Update Script On Server
         env:
           SSH_SERVER: ${{ secrets.SSH_SERVER }}
           SSH_USER: ${{ secrets.SSH_USER }}
           FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
         run: |
+          trim() { printf '%s' "$1" | tr -d '\r\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'; }
+          user="$(trim "$SSH_USER")"; server="$(trim "$SSH_SERVER")"; dir="$(trim "$FTP_SERVER_DIR")"
           # php is php-cgi on the server, use the CLI matching the CI PHP version
-          ssh "$SSH_USER@$SSH_SERVER" "cd '$FTP_SERVER_DIR' && PHP_BIN=/usr/bin/php8.2-cli bash bin/deploy.sh"
+          ssh "$user@$server" "cd '${dir%/}' && PHP_BIN=/usr/bin/php8.2-cli bash bin/deploy.sh"
