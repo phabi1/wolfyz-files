@@ -6,7 +6,6 @@ use App\Application;
 use App\Bucket\BucketRepository;
 use App\Http\ApiException;
 use App\Security\Signer;
-use App\Storage\Encryption;
 use App\Storage\ObjectKey;
 
 /**
@@ -67,7 +66,6 @@ final class Console
                 'bucket:delete' => $this->bucketDelete($arguments),
                 'bucket:list' => $this->bucketList(),
                 'bucket:encrypt' => $this->bucketEncrypt($arguments),
-                'encryption:generate-key' => $this->generateKey(),
                 'key:create' => $this->keyCreate($arguments, $options),
                 'key:delete' => $this->keyDelete($arguments),
                 'key:list' => $this->keyList(),
@@ -168,13 +166,6 @@ final class Console
         return 0;
     }
 
-    private function generateKey(): int
-    {
-        $this->line(Encryption::generateKey());
-        $this->error('Keep this key safe and backed up: without it the private objects cannot be read.');
-
-        return 0;
-    }
 
     private function keyCreate(array $arguments, array $options): int
     {

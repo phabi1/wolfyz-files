@@ -5,10 +5,16 @@ if (!defined('APP_DIR')) {
 }
 
 if (!defined('APP_ENV')) {
-    define('APP_ENV', getenv('APP_ENV') ?: 'development');
+    define('APP_ENV', getenv('APP_ENV') ?: 'production');
 }
 
-$config = require __DIR__ . '/config/parameters.' . APP_ENV . '.php';
+$parametersFile = __DIR__ . '/config/parameters.' . APP_ENV . '.php';
+if (!is_file($parametersFile)) {
+    // Printed even when display_errors is off (shared hosting CLIs)
+    fwrite(STDERR, 'Missing ' . $parametersFile . ' (APP_ENV=' . APP_ENV . '). On a server, create it from config/parameters.production.php.dist.' . PHP_EOL);
+    exit(1);
+}
+$config = require $parametersFile;
 $db = $config['db'] ?? [];
 
 if (empty($db['name'])) {

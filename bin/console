@@ -3,7 +3,23 @@
 
 require __DIR__ . '/../vendor/autoload.php';
 
-define('APP_ENV', getenv('APP_ENV') ?: 'development');
+// Same default as public/index.php; Docker sets APP_ENV=development
+define('APP_ENV', getenv('APP_ENV') ?: 'production');
 define('APP_DIR', dirname(__DIR__));
 
-exit((new App\Console\Console(App\Application::fromEnvironment(APP_ENV)))->run(array_slice($argv, 1)));
+try {
+    // Needs no configuration: run before loading it
+    if (($argv[1] ?? null) === 'encryption:generate-key') {
+        echo App\Storage\Encryption::generateKey(), PHP_EOL;
+        fwrite(STDERR, 'Keep this key safe and backed up: without it the private objects cannot be read.' . PHP_EOL);
+        exit(0);
+    }
+
+    $app = App\Application::fromEnvironment(APP_ENV);
+    exit((new App\Console\Console($app))->run(array_slice($argv, 1)));
+} catch (\Throwable $e) {
+    // Shared hosting CLIs often run with display_errors off: an uncaught
+    // error would exit without a word
+    fwrite(STDERR, sprintf('[APP_ENV=%s] %s: %s', APP_ENV, get_class($e), $e->getMessage()) . PHP_EOL);
+    exit(1);
+}
