@@ -112,6 +112,8 @@ bin/console encryption:generate-key                # master key for storage.encr
 
 bin/console key:create admin --admin
 bin/console key:create api --bucket=api            # prints the key id and the secret
+bin/console key:create site --bucket=media --bucket=documents   # several buckets
+bin/console key:buckets api --bucket=api --bucket=media         # change the buckets, same id and secret
 bin/console key:list
 bin/console key:delete api
 
@@ -126,8 +128,10 @@ database to check signatures: protect the database like the secrets).
 
 The `files` service of `docker/docker-compose.yml` serves
 `https://files-wolfzy.docker.localhost`. On start it runs the migrations and
-creates the `api` bucket and the access key of the API
-(`FILES_BOOTSTRAP_*` variables, same values as `FILES_*` of the API). The
+creates the buckets and the access key of the API
+(`FILES_BOOTSTRAP_*` variables, same values as `FILES_*` of the API).
+`FILES_BOOTSTRAP_BUCKETS` lists the buckets (`membership media:public`): they are
+created on start and given to the key of the API. The
 master key comes from `FILES_ENCRYPTION_KEY`.
 
 Run the commands as `www-data` (owner of `storage/`):

@@ -30,6 +30,7 @@ final class Console
         Access keys
           key:create <name> [--admin] [--bucket=<name>]... [--key-id=<id>] [--secret=<secret>] [--if-not-exists]
                                                    (--bucket=* reaches every bucket)
+          key:buckets <name> --bucket=<name>...     (replaces the buckets of the key, same id and secret)
           key:delete <name>
           key:list
 
@@ -67,6 +68,7 @@ final class Console
                 'bucket:list' => $this->bucketList(),
                 'bucket:encrypt' => $this->bucketEncrypt($arguments),
                 'key:create' => $this->keyCreate($arguments, $options),
+                'key:buckets' => $this->keyBuckets($arguments, $options),
                 'key:delete' => $this->keyDelete($arguments),
                 'key:list' => $this->keyList(),
                 'object:import' => $this->objectImport($arguments, $options),
@@ -179,13 +181,8 @@ final class Console
             throw new \InvalidArgumentException(sprintf('The key "%s" already exists', $name));
         }
 
-        $buckets = (array) ($options['bucket'] ?? []);
+        $buckets = $this->bucketOption($options);
         $admin = isset($options['admin']);
-        foreach ($buckets as $bucket) {
-            if (!is_string($bucket) || ($bucket !== '*' && !BucketRepository::isValidName($bucket))) {
-                throw new \InvalidArgumentException('--bucket takes a bucket name, or * for every bucket');
-            }
-        }
         if (!$admin && $buckets === []) {
             throw new \InvalidArgumentException('Give --admin or at least one --bucket=<name>');
         }
@@ -203,6 +200,41 @@ final class Console
         $this->line('Secret: ' . $key->secret);
 
         return 0;
+    }
+
+    private function keyBuckets(array $arguments, array $options): int
+    {
+        $name = $this->argument($arguments, 0, 'key name');
+        $key = $this->app->keys()->findByName($name) ?? throw new \InvalidArgumentException(sprintf('No key "%s"', $name));
+        $buckets = $this->bucketOption($options);
+        if ($buckets === []) {
+            throw new \InvalidArgumentException('Give at least one --bucket=<name>');
+        }
+
+        $key = $this->app->keys()->setBuckets($key, $buckets);
+        $this->line(sprintf('Key "%s" reaches: %s', $key->name, implode(', ', $key->buckets)));
+        if ($key->admin) {
+            $this->line('(admin key: it reaches every bucket anyway)');
+        }
+
+        return 0;
+    }
+
+    /**
+     * Values of --bucket: bucket names, or * for every bucket.
+     *
+     * @return string[]
+     */
+    private function bucketOption(array $options): array
+    {
+        $buckets = (array) ($options['bucket'] ?? []);
+        foreach ($buckets as $bucket) {
+            if (!is_string($bucket) || ($bucket !== '*' && !BucketRepository::isValidName($bucket))) {
+                throw new \InvalidArgumentException('--bucket takes a bucket name, or * for every bucket');
+            }
+        }
+
+        return $buckets;
     }
 
     private function keyDelete(array $arguments): int
