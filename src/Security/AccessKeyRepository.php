@@ -59,6 +59,21 @@ final class AccessKeyRepository
         return $this->findByKeyId($keyId);
     }
 
+    /**
+     * Replaces the buckets the key reaches (key id and secret unchanged).
+     *
+     * @param string[] $buckets
+     */
+    public function setBuckets(AccessKey $key, array $buckets): AccessKey
+    {
+        $this->db->execute(
+            'UPDATE files_access_key SET buckets = ? WHERE id = ?',
+            [json_encode(array_values(array_unique($buckets))), $key->id],
+        );
+
+        return $this->findByKeyId($key->keyId);
+    }
+
     public function delete(AccessKey $key): void
     {
         $this->db->execute('DELETE FROM files_access_key WHERE id = ?', [$key->id]);
