@@ -8,6 +8,9 @@ namespace App\Http;
  */
 class ApiException extends \RuntimeException
 {
+    /**
+     * @param array<string, string> $headers
+     */
     public function __construct(
         private int $status,
         private string $errorCode,
@@ -27,6 +30,9 @@ class ApiException extends \RuntimeException
         return $this->errorCode;
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function getHeaders(): array
     {
         return $this->headers;
@@ -52,6 +58,9 @@ class ApiException extends \RuntimeException
         return new self(404, 'NoSuchKey', sprintf('The object "%s" does not exist', $key));
     }
 
+    /**
+     * @param string[] $allowed
+     */
     public static function methodNotAllowed(array $allowed): self
     {
         return new self(405, 'MethodNotAllowed', 'Method not allowed', ['Allow' => implode(', ', $allowed)]);

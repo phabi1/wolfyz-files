@@ -95,6 +95,9 @@ final class AccessKeyRepository
         return rtrim(strtr(base64_encode(random_bytes(30)), '+/', '-_'), '=');
     }
 
+    /**
+     * @param array<string, mixed> $row database row
+     */
     private function hydrate(array $row): AccessKey
     {
         $buckets = json_decode((string) ($row['buckets'] ?? '[]'), true);

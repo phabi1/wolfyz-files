@@ -46,6 +46,10 @@ final class Console
     /** @var resource */
     private $err;
 
+    /**
+     * @param resource $out
+     * @param resource $err
+     */
     public function __construct(private Application $app, $out = STDOUT, $err = STDERR)
     {
         $this->out = $out;
@@ -83,6 +87,10 @@ final class Console
         }
     }
 
+    /**
+     * @param list<string> $arguments
+     * @param array<string, string|string[]|true> $options
+     */
     private function bucketCreate(array $arguments, array $options): int
     {
         $name = $this->argument($arguments, 0, 'bucket name');
@@ -103,6 +111,9 @@ final class Console
         return 0;
     }
 
+    /**
+     * @param list<string> $arguments
+     */
     private function bucketVisibility(array $arguments): int
     {
         $bucket = $this->bucket($this->argument($arguments, 0, 'bucket name'));
@@ -119,6 +130,9 @@ final class Console
         return 0;
     }
 
+    /**
+     * @param list<string> $arguments
+     */
     private function bucketDelete(array $arguments): int
     {
         $bucket = $this->bucket($this->argument($arguments, 0, 'bucket name'));
@@ -140,6 +154,9 @@ final class Console
         return 0;
     }
 
+    /**
+     * @param list<string> $arguments
+     */
     private function bucketEncrypt(array $arguments): int
     {
         $bucket = $this->bucket($this->argument($arguments, 0, 'bucket name'));
@@ -169,6 +186,10 @@ final class Console
     }
 
 
+    /**
+     * @param list<string> $arguments
+     * @param array<string, string|string[]|true> $options
+     */
     private function keyCreate(array $arguments, array $options): int
     {
         $name = $this->argument($arguments, 0, 'key name');
@@ -202,6 +223,10 @@ final class Console
         return 0;
     }
 
+    /**
+     * @param list<string> $arguments
+     * @param array<string, string|string[]|true> $options
+     */
     private function keyBuckets(array $arguments, array $options): int
     {
         $name = $this->argument($arguments, 0, 'key name');
@@ -224,6 +249,7 @@ final class Console
      * Values of --bucket: bucket names, or * for every bucket.
      *
      * @return string[]
+     * @param array<string, string|string[]|true> $options
      */
     private function bucketOption(array $options): array
     {
@@ -237,6 +263,9 @@ final class Console
         return $buckets;
     }
 
+    /**
+     * @param list<string> $arguments
+     */
     private function keyDelete(array $arguments): int
     {
         $name = $this->argument($arguments, 0, 'key name');
@@ -261,6 +290,10 @@ final class Console
         return 0;
     }
 
+    /**
+     * @param list<string> $arguments
+     * @param array<string, string|string[]|true> $options
+     */
     private function objectImport(array $arguments, array $options): int
     {
         $bucket = $this->bucket($this->argument($arguments, 0, 'bucket name'));
@@ -312,6 +345,10 @@ final class Console
         return $failed > 0 ? 1 : 0;
     }
 
+    /**
+     * @param list<string> $arguments
+     * @param array<string, string|string[]|true> $options
+     */
     private function presign(array $arguments, array $options): int
     {
         $name = $this->argument($arguments, 0, 'key name');
@@ -339,6 +376,9 @@ final class Console
         return $this->app->buckets()->find($name) ?? throw new \InvalidArgumentException(sprintf('No bucket "%s"', $name));
     }
 
+    /**
+     * @param list<string> $arguments
+     */
     private function argument(array $arguments, int $index, string $label): string
     {
         if (!isset($arguments[$index]) || $arguments[$index] === '') {
@@ -372,6 +412,7 @@ final class Console
      * "--name=value" and "--flag" options; a repeated option becomes a list.
      *
      * @return array{0: string[], 1: array<string, string|string[]|true>}
+     * @param list<string> $argv
      */
     private static function parse(array $argv): array
     {

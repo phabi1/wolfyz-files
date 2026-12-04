@@ -59,6 +59,9 @@ final class Kernel
         return $response;
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public static function json(array $data, int $status = 200): JsonResponse
     {
         $response = new JsonResponse($data, $status);

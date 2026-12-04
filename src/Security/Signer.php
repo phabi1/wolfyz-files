@@ -35,6 +35,9 @@ final class Signer
     public const EXPIRES = 'X-Files-Expires';
     public const SIGNATURE = 'X-Files-Signature';
 
+    /**
+     * @param array<string, mixed> $query query parameters
+     */
     public static function stringToSign(string $method, string $path, array $query, string $keyId, int $expires): string
     {
         $method = strtoupper($method);
@@ -52,6 +55,9 @@ final class Signer
         ]);
     }
 
+    /**
+     * @param array<string, mixed> $query query parameters
+     */
     public static function sign(string $secret, string $method, string $path, array $query, string $keyId, int $expires): string
     {
         return hash_hmac('sha256', self::stringToSign($method, $path, $query, $keyId, $expires), $secret);
@@ -67,6 +73,9 @@ final class Signer
         return implode('/', array_map('rawurlencode', $segments));
     }
 
+    /**
+     * @param array<string, mixed> $query query parameters
+     */
     public static function canonicalQuery(array $query): string
     {
         unset($query[self::KEY], $query[self::EXPIRES], $query[self::SIGNATURE]);
