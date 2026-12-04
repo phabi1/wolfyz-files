@@ -22,6 +22,9 @@ final class StoredObject
         return $this->encryptionKey !== null;
     }
 
+    /**
+     * @return array{key: string, size: int, content_type: string, etag: string, last_modified: string, encrypted: bool}
+     */
     public function toArray(): array
     {
         return [

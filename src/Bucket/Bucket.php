@@ -17,6 +17,9 @@ final class Bucket
         return $this->public ? 'public' : 'private';
     }
 
+    /**
+     * @return array{name: string, visibility: string, created_at: string}
+     */
     public function toArray(): array
     {
         return [

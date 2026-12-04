@@ -166,6 +166,9 @@ final class ObjectRepository
         }
     }
 
+    /**
+     * @param array<string, mixed> $row database row
+     */
     private function hydrate(array $row): StoredObject
     {
         return new StoredObject(

@@ -59,6 +59,9 @@ final class BucketRepository
         return (bool) preg_match('/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/', $name);
     }
 
+    /**
+     * @param array<string, mixed> $row database row
+     */
     private function hydrate(array $row): Bucket
     {
         return new Bucket(

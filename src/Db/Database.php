@@ -18,6 +18,9 @@ final class Database
         $this->pdo = $pdo;
     }
 
+    /**
+     * @param array{dsn?: string, host?: string, port?: int|string, name?: string, username?: string, password?: string} $db
+     */
     public static function fromParameters(array $db): self
     {
         return new self(static function () use ($db): \PDO {
@@ -43,6 +46,10 @@ final class Database
         return $this->pdo;
     }
 
+    /**
+     * @param array<int|string, mixed> $params
+     * @return array<string, mixed>|null
+     */
     public function fetchOne(string $sql, array $params = []): ?array
     {
         $statement = $this->pdo()->prepare($sql);
@@ -52,6 +59,10 @@ final class Database
         return $row === false ? null : $row;
     }
 
+    /**
+     * @param array<int|string, mixed> $params
+     * @return list<array<string, mixed>>
+     */
     public function fetchAll(string $sql, array $params = []): array
     {
         $statement = $this->pdo()->prepare($sql);
@@ -60,6 +71,9 @@ final class Database
         return $statement->fetchAll();
     }
 
+    /**
+     * @param array<int|string, mixed> $params
+     */
     public function execute(string $sql, array $params = []): int
     {
         $statement = $this->pdo()->prepare($sql);

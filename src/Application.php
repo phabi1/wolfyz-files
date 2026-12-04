@@ -20,8 +20,12 @@ use App\Storage\ObjectService;
  */
 final class Application
 {
+    /** @var array<string, object> */
     private array $services = [];
 
+    /**
+     * @param array<string, mixed> $parameters content of config/parameters.<env>.php
+     */
     public function __construct(private array $parameters, ?Database $db = null)
     {
         if ($db) {
